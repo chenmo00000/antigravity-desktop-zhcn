@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "appVersion": "2.37.0",
+  "targets": [
+    {
+      "platform": "win32",
+      "arch": "x64",
+      "appVersion": "2.37.0",
+      "packageVersion": "2.37.0",
+      "appAsarSha256": "7781B2AA00300902A2A3E2E5F6722EEDC32216C290F426B47B767C7CE8C08E5F",
+      "customSchemePath": "dist/customScheme.js",
+      "customSchemeSha256": "BA52046EC711787FC162CAFA19244070E12668BF1F76E08CCC020A7BD6414FCE",
+      "uiBundleSha256": "110E74988A8684D678B77D2BDEA5AC2C49DA0759A1CF051761AD05000AF613A6",
+      "uiBundleSize": 13237691,
+      "notes": "Verified against the Windows x64 Antigravity Desktop 2.37.0 installation sampled on 2026-12-01."
+    }
+  ]
+}

@@ -165,6 +165,7 @@ test("split compatibility configuration loads every supported version", async ()
       "2.35.1",
       "2.35.2",
       "2.36.0",
+      "2.37.0",
       "2.4.3",
       "2.5.0",
       "2.6.0",
