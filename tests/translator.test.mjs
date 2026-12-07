@@ -25,6 +25,33 @@ const dictionary = {
   ],
 };
 
+test("background task counts translate without matching surrounding user text", async () => {
+  const current = await loadDomTranslations();
+  assert.equal(translateDictionaryValue("1 task running", current), "1 项任务运行中");
+  assert.equal(translateDictionaryValue("12 tasks running", current), "12 项任务运行中");
+  assert.equal(translateDictionaryValue("Project: 1 task running", current), null);
+  assert.equal(translateDictionaryValue("1 task running later", current), null);
+});
+
+test("five-hour quota refresh accepts both client wordings and preserves durations", async () => {
+  const current = await loadDomTranslations();
+  for (const label of ["five hour", "5-hour"]) {
+    assert.equal(
+      translateDictionaryValue(`You have used some of your ${label} limit, it will fully refresh in 4 hours, 46 minutes.`, current),
+      "你已使用部分五小时额度，将在 4 小时 46 分钟后完全恢复。",
+    );
+    assert.equal(
+      translateDictionaryValue(`You have used some of your ${label} limit, it will fully refresh in 1 hour.`, current),
+      "你已使用部分五小时额度，将在 1 小时后完全恢复。",
+    );
+    assert.equal(
+      translateDictionaryValue(`You have used some of your ${label} limit, it will fully refresh in 1 minute.`, current),
+      "你已使用部分五小时额度，将在 1 分钟后完全恢复。",
+    );
+  }
+  assert.equal(translateDictionaryValue("You have used some of your 6-hour limit, it will fully refresh in 1 hour.", current), null);
+});
+
 test("runtime overlay keeps the original bundle unchanged", () => {
   const source = Buffer.from(
     `const state = "Settings"; console.log("New Conversation");`,
