@@ -33,6 +33,14 @@ test("background task counts translate without matching surrounding user text", 
   assert.equal(translateDictionaryValue("1 task running later", current), null);
 });
 
+test("sidebar expansion counts translate only the complete control label", async () => {
+  const current = await loadDomTranslations();
+  assert.equal(translateDictionaryValue("Show 6 More", current), "再显示 6 项");
+  assert.equal(translateDictionaryValue("Show 12 More", current), "再显示 12 项");
+  assert.equal(translateDictionaryValue("Project Show 6 More", current), null);
+  assert.equal(translateDictionaryValue("Show 6 More notes", current), null);
+});
+
 test("five-hour quota refresh accepts both client wordings and preserves durations", async () => {
   const current = await loadDomTranslations();
   for (const label of ["five hour", "5-hour"]) {
