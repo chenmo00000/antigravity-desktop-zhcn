@@ -41,6 +41,15 @@ test("sidebar expansion counts translate only the complete control label", async
   assert.equal(translateDictionaryValue("Show 6 More notes", current), null);
 });
 
+test("plan labels retain the full plan name and API-key help translates its inline fragments", async () => {
+  const current = await loadDomTranslations();
+  assert.equal(translateDictionaryValue("Your plan: Google AI Pro", current), "当前套餐：Google AI Pro");
+  assert.equal(translateDictionaryValue("Your plan: Google AI Ultra (ADC)", current), "当前套餐：Google AI Ultra (ADC)");
+  assert.equal(translateDictionaryValue("Project Your plan: Google AI Pro", current), null);
+  assert.equal(translateDictionaryValue("your Google AI Studio key", current), "你的 Google AI Studio 密钥");
+  assert.equal(translateDictionaryValue(" to use Gemini models at API pricing for chats on this computer.", current), " 即可在此电脑的对话中按 API 计费使用 Gemini 模型。");
+});
+
 test("five-hour quota refresh accepts both client wordings and preserves durations", async () => {
   const current = await loadDomTranslations();
   for (const label of ["five hour", "5-hour"]) {

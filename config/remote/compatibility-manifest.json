@@ -1,9 +1,21 @@
 {
   "schemaVersion": 1,
-  "sequence": 42,
-  "issuedAt": "2026-12-04T03:45:59.536Z",
-  "expiresAt": "2027-06-02T03:45:59.536Z",
+  "sequence": 43,
+  "issuedAt": "2026-12-08T03:50:22.230Z",
+  "expiresAt": "2027-06-06T03:50:22.230Z",
   "targets": [
+    {
+      "platform": "win32",
+      "arch": "x64",
+      "appVersion": "2.39.0",
+      "packageVersion": "2.39.0",
+      "appAsarSha256": "5648860BFB7C4ED5FCA02C94A1F5BC3B373EFD906C9B91F11EEAB5B605610677",
+      "customSchemePath": "dist/customScheme.js",
+      "customSchemeSha256": "BA52046EC711787FC162CAFA19244070E12668BF1F76E08CCC020A7BD6414FCE",
+      "uiBundleSha256": "E7D4992FA2388334A410049D29FC81C5BDE46BFB22C9DA3BBEC53568C87B51A0",
+      "uiBundleSize": 14302368,
+      "notes": "Verified against the Windows x64 Antigravity Desktop 2.39.0 installation sampled on 2026-12-08."
+    },
     {
       "platform": "win32",
       "arch": "x64",
