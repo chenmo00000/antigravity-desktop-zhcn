@@ -4,6 +4,7 @@
   "license": "MIT",
   "strategy": "DOM text and selected attribute exact matches plus narrowly scoped dynamic text patterns; application state values are not modified.",
   "exact": {
+    "Add Context": "添加上下文",
     "your Google AI Studio key": "你的 Google AI Studio 密钥",
     "to use Gemini models at API pricing for chats on this computer.": "即可在此电脑的对话中按 API 计费使用 Gemini 模型。",
     "Permanently delete your remote conversations, projects, scheduled tasks, connected plugins and settings. Data in the desktop app and your Google account are not affected.": "永久删除远程对话、项目、计划任务、已连接的插件和设置。桌面应用及 Google 账号中的数据不受影响。",

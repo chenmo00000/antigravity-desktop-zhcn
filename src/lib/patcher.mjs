@@ -61,7 +61,7 @@ const HANDLER_REPLACEMENT = `function registerCustomSchemeHandlers() {
         });
     });
     electron_1.session.defaultSession.webRequest.onBeforeRequest(
-        { urls: ['https://127.0.0.1:*/main.js'] },
+        { urls: ['https://127.0.0.1:*/main.js', 'http://127.0.0.1:*/main.js'] },
         (_details, callback) => {
             callback({ redirectURL: 'agy-zhcn://bundle/main.js' });
         }

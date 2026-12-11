@@ -20,7 +20,7 @@ import {
 } from "./lib/installation.mjs";
 import {
   fetchUiBundle,
-  findLatestUiPort,
+  findLatestUiEndpoint,
   inspectUiBundle,
   loadCompatibleUiBundle,
   waitForCompatibleUiBundle,
@@ -113,12 +113,12 @@ async function check() {
     return inspection.target ? 0 : 2;
   }
 
-  const port = await findLatestUiPort();
-  if (!port) {
+  const endpoint = await findLatestUiEndpoint();
+  if (!endpoint) {
     console.log("运行时 UI: 未找到本地端口");
     return 2;
   }
-  const buffer = await fetchUiBundle(port);
+  const buffer = await fetchUiBundle(endpoint.port, { protocol: endpoint.protocol });
   const runtime = inspectUiBundle(buffer);
   console.log(`运行时 UI SHA256: ${runtime.sha256}`);
   console.log(`运行时 UI 大小: ${runtime.size} bytes`);

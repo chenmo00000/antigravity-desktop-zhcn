@@ -3,6 +3,7 @@ import test from "node:test";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { runInNewContext } from "node:vm";
 import {
   atomicReplaceFile,
   patchCustomSchemeSource,
@@ -32,6 +33,36 @@ test("patchCustomSchemeSource adds a scoped scheme and redirect", () => {
   assert.match(patched, /scheme: 'agy-zhcn'/);
   assert.match(patched, /agy-zhcn:\/\/bundle\/main\.js/);
   assert.match(patched, /scheme: 'plugin'/);
+});
+
+test("patched handlers redirect HTTP and HTTPS UI bundles while preserving plugin handlers", () => {
+  const handlers = new Map();
+  let filter;
+  let beforeRequest;
+  const electron = {
+    app: { getName: () => "Antigravity" },
+    Tray: class { setContextMenu() {} },
+    dialog: { showMessageBox() {} },
+    protocol: { handle: (scheme, handler) => handlers.set(scheme, handler) },
+    session: { defaultSession: {
+      clearCache: async () => {},
+      webRequest: { onBeforeRequest: (urls, handler) => { filter = urls; beforeRequest = handler; } },
+    } },
+  };
+  const context = { electron_1: electron, protocol: electron.protocol, require: () => electron, Response, console };
+  runInNewContext(patchCustomSchemeSource(fixture), context);
+  context.registerCustomSchemeHandlers();
+  assert.deepEqual(Array.from(filter.urls), [
+    "https://127.0.0.1:*/main.js",
+    "http://127.0.0.1:*/main.js",
+  ]);
+  assert.ok(handlers.has("plugin"));
+  assert.ok(handlers.has("agy-zhcn"));
+  for (const protocol of ["http:", "https:"]) {
+    let redirect;
+    beforeRequest({ url: `${protocol}//127.0.0.1:50507/main.js` }, result => { redirect = result.redirectURL; });
+    assert.equal(redirect, "agy-zhcn://bundle/main.js");
+  }
 });
 
 test("patchCustomSchemeSource places the redirect in the handler when an earlier function has the same ending", () => {

@@ -1,3 +1,4 @@
+import http from "node:http";
 import https from "node:https";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -6,7 +7,18 @@ import { getAntigravityUserDataRoot, getStateRoot } from "./paths.mjs";
 
 const MAX_BUNDLE_BYTES = 50 * 1024 * 1024;
 
-export async function findLatestUiPort() {
+export function parseLatestUiEndpoint(log) {
+  const matches = [...log.matchAll(/Local:\s+(https?):\/\/127\.0\.0\.1:(\d+)(?=\/|\s|$)/g)];
+  const match = matches.at(-1);
+  if (!match || !isValidUiPort(match[2])) return null;
+  return { protocol: `${match[1]}:`, port: match[2] };
+}
+
+function isValidUiPort(port) {
+  return /^\d{1,5}$/.test(String(port)) && Number(port) > 0 && Number(port) <= 65535;
+}
+
+export async function findLatestUiEndpoint() {
   const logPath = path.join(getAntigravityUserDataRoot(), "logs", "main.log");
   let log;
   try {
@@ -15,17 +27,23 @@ export async function findLatestUiPort() {
     return null;
   }
 
-  const matches = [...log.matchAll(/Local:\s+https:\/\/127\.0\.0\.1:(\d+)\//g)];
-  return matches.at(-1)?.[1] ?? null;
+  return parseLatestUiEndpoint(log);
 }
 
-export async function fetchUiBundle(port) {
-  if (!/^\d{1,5}$/.test(String(port))) {
+export async function findLatestUiPort() {
+  return (await findLatestUiEndpoint())?.port ?? null;
+}
+
+export async function fetchUiBundle(port, { protocol = "https:" } = {}) {
+  if (!isValidUiPort(port)) {
     throw new Error("Antigravity UI 端口无效。");
+  }
+  if (protocol !== "http:" && protocol !== "https:") {
+    throw new Error("Antigravity UI 协议无效。");
   }
 
   return new Promise((resolve, reject) => {
-    const request = https.get(
+    const request = (protocol === "http:" ? http : https).get(
       {
         hostname: "127.0.0.1",
         port: Number(port),
@@ -95,12 +113,12 @@ export async function loadCompatibleUiBundle(target, { allowLiveFetch = true } =
     throw new Error("没有找到与当前版本匹配的 UI 缓存，请先运行 Antigravity。");
   }
 
-  const port = await findLatestUiPort();
-  if (!port) {
+  const endpoint = await findLatestUiEndpoint();
+  if (!endpoint) {
     throw new Error("没有找到运行中的 Antigravity UI 端口，请先打开 Antigravity。");
   }
 
-  const buffer = await fetchUiBundle(port);
+  const buffer = await fetchUiBundle(endpoint.port, { protocol: endpoint.protocol });
   const inspected = inspectUiBundle(buffer);
   if (
     inspected.sha256 !== target.uiBundleSha256 ||
