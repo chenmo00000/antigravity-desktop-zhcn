@@ -12,7 +12,13 @@
       "customSchemeSha256": "BA52046EC711787FC162CAFA19244070E12668BF1F76E08CCC020A7BD6414FCE",
       "uiBundleSha256": "C7F7704BE1A4BC21E026E300141A96515C7EDC82F2802237B8F890ED3B89B116",
       "uiBundleSize": 14321710,
-      "notes": "Verified against the Windows x64 Antigravity Desktop 2.40.0 installation sampled on 2026-12-12."
+      "additionalUiBundles": [
+        {
+          "sha256": "A6B3EFBC4B393DCF85219A31D66E27CEDC233CFC83312E1E9765DB76B4FB37E8",
+          "size": 14326953
+        }
+      ],
+      "notes": "Windows x64 Antigravity Desktop 2.40.0 installations sampled on 2026-12-12 and 2026-12-14."
     }
   ]
 }

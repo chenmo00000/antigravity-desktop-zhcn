@@ -114,6 +114,32 @@ test("remote targets may extend but never conflict with built-in targets", () =>
   );
 });
 
+test("signed UI variants extend the built-in target and reject conflicting fingerprints", () => {
+  const { privateKey, trust } = createSigner();
+  const builtInUi = { sha256: "D".repeat(64), size: 2048 };
+  const remoteUi = { sha256: "E".repeat(64), size: 4096 };
+  const localTarget = { ...createTarget(), additionalUiBundles: [builtInUi] };
+  const localManifest = { schemaVersion: 1, targets: [localTarget] };
+  const remoteTarget = { ...localTarget, additionalUiBundles: [remoteUi] };
+  const signed = createSignedPayload(privateKey, { targets: [remoteTarget] });
+  const verified = verifySignedCompatibilityPayload({ ...signed, trust, now });
+  const merged = mergeCompatibilityManifests(localManifest, verified);
+  assert.deepEqual(merged.targets[0].additionalUiBundles, [builtInUi, remoteUi]);
+
+  const conflictingTarget = { ...remoteTarget, additionalUiBundles: [{ ...builtInUi, size: 1 }] };
+  assert.throws(
+    () => mergeCompatibilityManifests(localManifest, { targets: [conflictingTarget] }),
+    /与内置目标冲突/,
+  );
+
+  const duplicateTarget = { ...remoteTarget, additionalUiBundles: [remoteUi, remoteUi] };
+  const duplicatePayload = createSignedPayload(privateKey, { targets: [duplicateTarget] });
+  assert.throws(
+    () => verifySignedCompatibilityPayload({ ...duplicatePayload, trust, now }),
+    /目标 1格式无效/,
+  );
+});
+
 test("verified network data is cached and can be reused offline", async () => {
   const tempRoot = await mkdtemp(path.join(os.tmpdir(), "agy-remote-test-"));
   const { privateKey, trust } = createSigner();

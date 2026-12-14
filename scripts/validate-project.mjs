@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { patchCustomSchemeSource } from "../src/lib/patcher.mjs";
 import { loadCompatibilityManifest } from "../src/lib/installation.mjs";
+import { hasValidAdditionalUiBundles } from "../src/lib/runtime-bundle.mjs";
 
 const projectRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -72,6 +73,10 @@ for (const target of compatibility.targets) {
   assert(
     Number.isSafeInteger(target.uiBundleSize) && target.uiBundleSize > 0,
     `${versionKey} 的 uiBundleSize 无效。`,
+  );
+  assert(
+    hasValidAdditionalUiBundles(target),
+    `${versionKey} 的 additionalUiBundles 包含无效或重复的 UI 指纹。`,
   );
 }
 assert(dictionary.schemaVersion === 2, "翻译词典版本错误。");

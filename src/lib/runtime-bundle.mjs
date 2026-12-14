@@ -2,7 +2,7 @@ import http from "node:http";
 import https from "node:https";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { sha256Buffer, sha256File } from "./hash.mjs";
+import { sha256Buffer } from "./hash.mjs";
 import { getAntigravityUserDataRoot, getStateRoot } from "./paths.mjs";
 
 const MAX_BUNDLE_BYTES = 50 * 1024 * 1024;
@@ -85,28 +85,65 @@ export function inspectUiBundle(buffer) {
   };
 }
 
-export function getCachedBundlePath(target) {
+export function hasValidAdditionalUiBundles(target) {
+  const bundles = target.additionalUiBundles;
+  if (bundles === undefined) return true;
+  if (!Array.isArray(bundles)) return false;
+
+  const hashes = new Set([target.uiBundleSha256]);
+  for (const bundle of bundles) {
+    if (
+      typeof bundle?.sha256 !== "string" ||
+      !/^[A-F0-9]{64}$/.test(bundle.sha256) ||
+      !Number.isSafeInteger(bundle.size) ||
+      bundle.size <= 0 ||
+      hashes.has(bundle.sha256)
+    ) return false;
+    hashes.add(bundle.sha256);
+  }
+  return true;
+}
+
+export function matchesUiBundle(target, { sha256, size }) {
+  return (
+    (sha256 === target.uiBundleSha256 && size === target.uiBundleSize) ||
+    (target.additionalUiBundles ?? []).some(
+      (bundle) => sha256 === bundle.sha256 && size === bundle.size,
+    )
+  );
+}
+
+export function getCachedBundlePath(target, sha256 = target.uiBundleSha256) {
   return path.join(
     getStateRoot(),
     "cache",
     target.appVersion,
-    target.uiBundleSha256,
+    sha256,
     "main.js",
   );
 }
 
-export async function loadCompatibleUiBundle(target, { allowLiveFetch = true } = {}) {
-  const cachedPath = getCachedBundlePath(target);
-  try {
-    const cachedHash = await sha256File(cachedPath);
-    if (cachedHash === target.uiBundleSha256) {
+export async function loadCompatibleUiBundle(
+  target,
+  {
+    allowLiveFetch = true,
+    cachedBundleSha256 = target.additionalUiBundles?.length ? null : target.uiBundleSha256,
+  } = {},
+) {
+  if (
+    cachedBundleSha256 === target.uiBundleSha256 ||
+    target.additionalUiBundles?.some((bundle) => bundle.sha256 === cachedBundleSha256)
+  ) {
+    const cachedPath = getCachedBundlePath(target, cachedBundleSha256);
+    try {
       const buffer = await readFile(cachedPath);
-      if (buffer.length === target.uiBundleSize) {
-        return { buffer, source: "cache", path: cachedPath };
+      const inspected = inspectUiBundle(buffer);
+      if (inspected.sha256 === cachedBundleSha256 && matchesUiBundle(target, inspected)) {
+        return { buffer, sha256: inspected.sha256, source: "cache", path: cachedPath };
       }
+    } catch {
+      // Cache is optional.
     }
-  } catch {
-    // Cache is optional.
   }
 
   if (!allowLiveFetch) {
@@ -120,18 +157,16 @@ export async function loadCompatibleUiBundle(target, { allowLiveFetch = true } =
 
   const buffer = await fetchUiBundle(endpoint.port, { protocol: endpoint.protocol });
   const inspected = inspectUiBundle(buffer);
-  if (
-    inspected.sha256 !== target.uiBundleSha256 ||
-    inspected.size !== target.uiBundleSize
-  ) {
+  if (!matchesUiBundle(target, inspected)) {
     throw new Error(
       `运行时 UI 指纹不匹配：${inspected.sha256} (${inspected.size} bytes)。`,
     );
   }
 
+  const cachedPath = getCachedBundlePath(target, inspected.sha256);
   await mkdir(path.dirname(cachedPath), { recursive: true });
   await writeFile(cachedPath, buffer, { flag: "w" });
-  return { buffer, source: "live", path: cachedPath };
+  return { buffer, sha256: inspected.sha256, source: "live", path: cachedPath };
 }
 
 export async function waitForCompatibleUiBundle(

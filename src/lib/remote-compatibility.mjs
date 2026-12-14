@@ -3,6 +3,7 @@ import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import https from "node:https";
 import path from "node:path";
 import { getStateRoot, projectRoot } from "./paths.mjs";
+import { hasValidAdditionalUiBundles } from "./runtime-bundle.mjs";
 
 const MAX_MANIFEST_BYTES = 512 * 1024;
 const MAX_SIGNATURE_BYTES = 4096;
@@ -48,6 +49,7 @@ function validateTarget(target, index) {
     !HASH_PATTERN.test(target.uiBundleSha256 ?? "") ||
     !Number.isSafeInteger(target.uiBundleSize) ||
     target.uiBundleSize <= 0 ||
+    !hasValidAdditionalUiBundles(target) ||
     typeof target.customSchemePath !== "string" ||
     !/^dist\/[0-9A-Za-z._/-]+\.js$/.test(target.customSchemePath) ||
     target.customSchemePath.includes("..")
@@ -154,8 +156,7 @@ function securityFieldsMatch(left, right) {
 }
 
 export function mergeCompatibilityManifests(localManifest, remoteDocument) {
-  const targets = [...localManifest.targets];
-  const byKey = new Map(targets.map((target) => [targetKey(target), target]));
+  const byKey = new Map(localManifest.targets.map((target) => [targetKey(target), target]));
   for (const remoteTarget of remoteDocument.targets) {
     const key = targetKey(remoteTarget);
     const existing = byKey.get(key);
@@ -163,12 +164,24 @@ export function mergeCompatibilityManifests(localManifest, remoteDocument) {
       if (!securityFieldsMatch(existing, remoteTarget)) {
         throw new Error(`远程兼容性目标与内置目标冲突：${key}`);
       }
+      if (remoteTarget.additionalUiBundles?.length) {
+        const bundles = new Map(
+          (existing.additionalUiBundles ?? []).map((bundle) => [bundle.sha256, bundle]),
+        );
+        for (const bundle of remoteTarget.additionalUiBundles) {
+          const localBundle = bundles.get(bundle.sha256);
+          if (localBundle && localBundle.size !== bundle.size) {
+            throw new Error(`远程兼容性目标与内置目标冲突：${key}`);
+          }
+          if (!localBundle) bundles.set(bundle.sha256, bundle);
+        }
+        byKey.set(key, { ...existing, additionalUiBundles: [...bundles.values()] });
+      }
       continue;
     }
-    targets.push(remoteTarget);
     byKey.set(key, remoteTarget);
   }
-  return { schemaVersion: 1, targets };
+  return { schemaVersion: 1, targets: [...byKey.values()] };
 }
 
 export async function loadCompatibilityTrust({

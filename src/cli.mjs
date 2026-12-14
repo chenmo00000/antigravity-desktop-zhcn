@@ -23,6 +23,7 @@ import {
   findLatestUiEndpoint,
   inspectUiBundle,
   loadCompatibleUiBundle,
+  matchesUiBundle,
   waitForCompatibleUiBundle,
 } from "./lib/runtime-bundle.mjs";
 import {
@@ -122,9 +123,7 @@ async function check() {
   const runtime = inspectUiBundle(buffer);
   console.log(`运行时 UI SHA256: ${runtime.sha256}`);
   console.log(`运行时 UI 大小: ${runtime.size} bytes`);
-  const compatible =
-    runtime.sha256 === inspection.target.uiBundleSha256 &&
-    runtime.size === inspection.target.uiBundleSize;
+  const compatible = matchesUiBundle(inspection.target, runtime);
   console.log(`完整兼容性: ${compatible ? "通过" : "失败"}`);
   return compatible ? 0 : 2;
 }
@@ -163,7 +162,7 @@ async function generateLocalizedPreview(
   console.log(`生成文件: ${outputPath}`);
   return {
     ...localized,
-    sourceBundleSha256: inspection.target.uiBundleSha256,
+    sourceBundleSha256: resolved.sha256,
     sourceBundlePath: resolved.path,
   };
 }
@@ -198,16 +197,21 @@ async function askForConfirmation(message, { assumeYes = false } = {}) {
   }
 }
 
-async function prepareRuntimeUi(inspection) {
+async function prepareRuntimeUi(inspection, installedSourceHash) {
+  const running = await isAntigravityRunning();
+  const cachedBundleSha256 = inspection.target.additionalUiBundles?.length && !running
+    ? installedSourceHash
+    : undefined;
   try {
     return await loadCompatibleUiBundle(inspection.target, {
       allowLiveFetch: false,
+      cachedBundleSha256,
     });
   } catch {
     // 没有有效缓存时，下面启动或等待真实客户端提供 UI。
   }
 
-  if (!(await isAntigravityRunning())) {
+  if (!running) {
     console.log("Antigravity 当前未运行，正在自动打开客户端...");
     await launchAntigravity(inspection.executablePath);
   } else {
@@ -352,7 +356,7 @@ async function updateInstalledLocalization({
     "zh_cn_ui_main.js",
   );
   const inspectionWithTarget = { ...initialInspection, target };
-  const resolvedUi = await prepareRuntimeUi(inspectionWithTarget);
+  const resolvedUi = await prepareRuntimeUi(inspectionWithTarget, existingState.sourceBundleSha256);
   const localized = await generateLocalizedPreview(
     inspectionWithTarget,
     preparedBundlePath,

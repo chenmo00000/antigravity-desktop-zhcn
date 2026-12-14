@@ -30,6 +30,8 @@
 7. 只有完成真实启动、恢复和自动更新边界测试后，才能把新指纹加入
    `config/compatibility/<客户端版本>/<平台>-<架构>.json`。同一版本和平台存在多个
    官方构建时，在该文件的 `targets` 数组中分别登记其精确指纹。
+   如果 `app.asar` 和 `customScheme.js` 指纹相同，但运行时 UI 不同，在这个目标的
+   `additionalUiBundles` 中增加一组 `sha256` 和 `size`，保留已有的 UI 指纹。
 8. 使用离线保存的 Ed25519 私钥生成新的远程兼容清单。序列号必须严格递增：
 
    ```powershell
