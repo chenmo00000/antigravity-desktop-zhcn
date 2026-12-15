@@ -1,9 +1,21 @@
 {
   "schemaVersion": 1,
-  "sequence": 44,
-  "issuedAt": "2026-12-11T23:17:59.316Z",
-  "expiresAt": "2027-06-09T23:17:59.316Z",
+  "sequence": 45,
+  "issuedAt": "2026-12-15T01:24:06.592Z",
+  "expiresAt": "2027-06-13T01:24:06.592Z",
   "targets": [
+    {
+      "platform": "win32",
+      "arch": "x64",
+      "appVersion": "2.40.1",
+      "packageVersion": "2.40.1",
+      "appAsarSha256": "83737ECA125FF38853069FFF098713B1079AF46E6163FE8A8892BD3B6065BBBF",
+      "customSchemePath": "dist/customScheme.js",
+      "customSchemeSha256": "BA52046EC711787FC162CAFA19244070E12668BF1F76E08CCC020A7BD6414FCE",
+      "uiBundleSha256": "A6B3EFBC4B393DCF85219A31D66E27CEDC233CFC83312E1E9765DB76B4FB37E8",
+      "uiBundleSize": 14326953,
+      "notes": "Verified against the signed Google LLC Windows x64 Antigravity Desktop 2.40.1 installation on 2026-12-15, including live UI, copied application startup, English restoration, and upgrade-boundary checks."
+    },
     {
       "platform": "win32",
       "arch": "x64",
@@ -14,7 +26,13 @@
       "customSchemeSha256": "BA52046EC711787FC162CAFA19244070E12668BF1F76E08CCC020A7BD6414FCE",
       "uiBundleSha256": "C7F7704BE1A4BC21E026E300141A96515C7EDC82F2802237B8F890ED3B89B116",
       "uiBundleSize": 14321710,
-      "notes": "Verified against the Windows x64 Antigravity Desktop 2.40.0 installation sampled on 2026-12-12."
+      "additionalUiBundles": [
+        {
+          "sha256": "A6B3EFBC4B393DCF85219A31D66E27CEDC233CFC83312E1E9765DB76B4FB37E8",
+          "size": 14326953
+        }
+      ],
+      "notes": "Windows x64 Antigravity Desktop 2.40.0 installations sampled on 2026-12-12 and 2026-12-14."
     },
     {
       "platform": "win32",
