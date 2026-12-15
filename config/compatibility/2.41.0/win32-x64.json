@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "appVersion": "2.41.0",
+  "targets": [
+    {
+      "platform": "win32",
+      "arch": "x64",
+      "appVersion": "2.41.0",
+      "packageVersion": "2.41.0",
+      "appAsarSha256": "E74906A27EE3569AE9F6FC53DCBC7582EDC030C72E53D7EE37A9A9835C388E0F",
+      "customSchemePath": "dist/customScheme.js",
+      "customSchemeSha256": "BA52046EC711787FC162CAFA19244070E12668BF1F76E08CCC020A7BD6414FCE",
+      "uiBundleSha256": "2247C7DF07F9863ACD02D892F42D6F7510DCA8BD547743C2D544A5F427185565",
+      "uiBundleSize": 14952541,
+      "localOnly": true,
+      "notes": "Verified on 2026-12-15 against a signed Google LLC Windows x64 build. The copied app loaded the bundled Simplified Chinese catalog, restored the original ASAR byte-for-byte, and rejected a 2.40.1 backup."
+    }
+  ]
+}

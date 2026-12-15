@@ -32,6 +32,7 @@
    官方构建时，在该文件的 `targets` 数组中分别登记其精确指纹。
    如果 `app.asar` 和 `customScheme.js` 指纹相同，但运行时 UI 不同，在这个目标的
    `additionalUiBundles` 中增加一组 `sha256` 和 `size`，保留已有的 UI 指纹。
+   如果该构建必须使用新版补丁代码，在目标上设置 `"localOnly": true`。签名脚本会跳过这个目标，旧便携包也就不会把它识别为可安装版本。
 8. 使用离线保存的 Ed25519 私钥生成新的远程兼容清单。序列号必须严格递增：
 
    ```powershell

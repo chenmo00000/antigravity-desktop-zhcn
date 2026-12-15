@@ -41,6 +41,7 @@ const SCHEME_LIST_REPLACEMENT = `        },
 const HANDLER_ANCHOR = `function registerCustomSchemeHandlers() {
 `;
 
+// The renderer can append a cache-busting query to /main.js.
 const HANDLER_REPLACEMENT = `function registerCustomSchemeHandlers() {
     // Antigravity Desktop ZHCN: serve a verified local UI bundle.
     electron_1.session.defaultSession.clearCache().catch((err) => {
@@ -61,9 +62,10 @@ const HANDLER_REPLACEMENT = `function registerCustomSchemeHandlers() {
         });
     });
     electron_1.session.defaultSession.webRequest.onBeforeRequest(
-        { urls: ['https://127.0.0.1:*/main.js', 'http://127.0.0.1:*/main.js'] },
-        (_details, callback) => {
-            callback({ redirectURL: 'agy-zhcn://bundle/main.js' });
+        { urls: ['https://127.0.0.1:*/main.js*', 'http://127.0.0.1:*/main.js*'] },
+        (details, callback) => {
+            const { pathname } = new URL(details.url);
+            callback(pathname === '/main.js' ? { redirectURL: 'agy-zhcn://bundle/main.js' } : {});
         }
     );
 `;

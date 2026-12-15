@@ -6,6 +6,9 @@ import { sha256Buffer } from "./hash.mjs";
 // Match the renderer's native menu serializer independently of minified names.
 const nativeMenuLabelAnchor =
   /label:([\w$]+)\.label(?=,type:\1\.type&&\1\.type!=="item"&&\1\.type!=="label"\?\1\.type:"normal",checked:\1\.checked,disabled:\1\.type==="label"\?!0:\1\.disabled,accelerator:)/gu;
+// The renderer's locale bootstrap normally waits for a rollout flag.
+const localeBootstrapOptions =
+  /\{enabled:[\w$]+\([\w$]+,\(\)=>[\w$]+\.then\(([\w$]+)=>\1\.storageService\)\),appConfigLocale:window\.__APP_CONFIG__\?\.locale\|\|void 0\}/gu;
 
 export async function loadDomTranslations() {
   const filePath = path.join(projectRoot, "config", "dom-translations.json");
@@ -343,12 +346,17 @@ export function createRuntimeOverlay(dictionary) {
 export function createLocalizedBundle(sourceBuffer, dictionary) {
   const sourceText = sourceBuffer.toString("utf8");
   const overlay = createRuntimeOverlay(dictionary);
-  const nativeMenuAnchors = [...sourceText.matchAll(nativeMenuLabelAnchor)];
-  const localizedSource = nativeMenuAnchors.length === 1
+  const menuSource = [...sourceText.matchAll(nativeMenuLabelAnchor)].length === 1
     ? sourceText.replace(nativeMenuLabelAnchor, (_match, item) =>
         `label:(globalThis.__AGY_ZHCN__?.translateNativeMenuLabel?.(${item}.label,${item}.testId,${item}.id)??${item}.label)`,
       )
     : sourceText;
+  const localizedSource = [...menuSource.matchAll(localeBootstrapOptions)].length === 1
+    ? menuSource.replace(
+        localeBootstrapOptions,
+        '{enabled:true,appConfigLocale:"zh-CN",locationSearch:""}',
+      )
+    : menuSource;
   const localized = Buffer.from(`${localizedSource}\n${overlay}`, "utf8");
   return {
     buffer: localized,

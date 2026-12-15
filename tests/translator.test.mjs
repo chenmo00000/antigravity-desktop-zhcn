@@ -84,6 +84,14 @@ test("runtime overlay keeps the original bundle unchanged", () => {
   assert.equal(localized.coverage.hits, 2);
 });
 
+test("the renderer uses its Simplified Chinese catalog when the locale bootstrap is unique", () => {
+  const options = "{enabled:check(flags,()=>client.then(api=>api.storageService)),appConfigLocale:window.__APP_CONFIG__?.locale||void 0}";
+  const source = `boot(${options});`;
+  const localize = (script) => createLocalizedBundle(Buffer.from(script), dictionary).buffer.toString("utf8");
+  assert.ok(localize(source).startsWith('boot({enabled:true,appConfigLocale:"zh-CN",locationSearch:""});'));
+  assert.ok(localize(source + source).startsWith(source + source));
+});
+
 test("runtime overlay excludes editors and code-like regions", () => {
   const overlay = createRuntimeOverlay(dictionary);
   assert.match(overlay, /contenteditable/);

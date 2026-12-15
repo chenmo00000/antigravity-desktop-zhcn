@@ -49,19 +49,25 @@ test("patched handlers redirect HTTP and HTTPS UI bundles while preserving plugi
       webRequest: { onBeforeRequest: (urls, handler) => { filter = urls; beforeRequest = handler; } },
     } },
   };
-  const context = { electron_1: electron, protocol: electron.protocol, require: () => electron, Response, console };
+  const context = { electron_1: electron, protocol: electron.protocol, require: () => electron, Response, URL, console };
   runInNewContext(patchCustomSchemeSource(fixture), context);
   context.registerCustomSchemeHandlers();
   assert.deepEqual(Array.from(filter.urls), [
-    "https://127.0.0.1:*/main.js",
-    "http://127.0.0.1:*/main.js",
+    "https://127.0.0.1:*/main.js*",
+    "http://127.0.0.1:*/main.js*",
   ]);
   assert.ok(handlers.has("plugin"));
   assert.ok(handlers.has("agy-zhcn"));
   for (const protocol of ["http:", "https:"]) {
-    let redirect;
-    beforeRequest({ url: `${protocol}//127.0.0.1:50507/main.js` }, result => { redirect = result.redirectURL; });
-    assert.equal(redirect, "agy-zhcn://bundle/main.js");
+    const base = `${protocol}//127.0.0.1:50507`;
+    for (const scriptPath of ["/main.js", "/main.js?v=2.41.0"]) {
+      beforeRequest({ url: base + scriptPath }, (result) => {
+        assert.equal(result.redirectURL, "agy-zhcn://bundle/main.js");
+      });
+    }
+    beforeRequest({ url: base + "/main.js.map?v=2.41.0" }, (result) => {
+      assert.equal(result.redirectURL, undefined);
+    });
   }
 });
 

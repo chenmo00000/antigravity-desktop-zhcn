@@ -37,7 +37,7 @@ const document = {
   sequence,
   issuedAt: issuedAt.toISOString(),
   expiresAt: new Date(issuedAt.getTime() + expiresDays * 24 * 60 * 60_000).toISOString(),
-  targets: manifest.targets,
+  targets: manifest.targets.filter((target) => target.localOnly !== true),
 };
 const payload = Buffer.from(`${JSON.stringify(document, null, 2)}\n`);
 const privateKey = createPrivateKey(await readFile(privateKeyPath));
@@ -50,4 +50,4 @@ await Promise.all([
 console.log(`远程兼容性清单: ${manifestPath}`);
 console.log(`签名文件: ${signaturePath}`);
 console.log(`防回滚序号: ${sequence}`);
-console.log(`目标数量: ${manifest.targets.length}`);
+console.log(`目标数量: ${document.targets.length}`);
