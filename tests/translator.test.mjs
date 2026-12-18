@@ -90,6 +90,13 @@ test("the renderer uses its Simplified Chinese catalog when the locale bootstrap
   const localize = (script) => createLocalizedBundle(Buffer.from(script), dictionary).buffer.toString("utf8");
   assert.ok(localize(source).startsWith('boot({enabled:true,appConfigLocale:"zh-CN",locationSearch:""});'));
   assert.ok(localize(source + source).startsWith(source + source));
+  const storedOptions = "{enabled:check(flags,getStorage),storageService:getStorage(),appConfigLocale:window.__APP_CONFIG__?.locale||void 0}";
+  const storedSource = "boot(" + storedOptions + ");";
+  const expected = 'boot({enabled:true,storageService:getStorage(),appConfigLocale:"zh-CN",locationSearch:""});';
+  assert.ok(localize(storedSource).startsWith(expected));
+  assert.ok(localize(source + storedSource).startsWith(source + storedSource));
+  const unrelated = storedSource.replace("storageService:getStorage()", "storageService:other()");
+  assert.ok(localize(unrelated).startsWith(unrelated));
 });
 
 test("runtime overlay excludes editors and code-like regions", () => {

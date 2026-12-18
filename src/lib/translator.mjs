@@ -7,8 +7,9 @@ import { sha256Buffer } from "./hash.mjs";
 const nativeMenuLabelAnchor =
   /label:([\w$]+)\.label(?=,type:\1\.type&&\1\.type!=="item"&&\1\.type!=="label"\?\1\.type:"normal",checked:\1\.checked,disabled:\1\.type==="label"\?!0:\1\.disabled,accelerator:)/gu;
 // The renderer's locale bootstrap normally waits for a rollout flag.
+// Newer versions also pass a storage factory for the language preference.
 const localeBootstrapOptions =
-  /\{enabled:[\w$]+\([\w$]+,\(\)=>[\w$]+\.then\(([\w$]+)=>\1\.storageService\)\),appConfigLocale:window\.__APP_CONFIG__\?\.locale\|\|void 0\}/gu;
+  /\{enabled:[\w$]+\([\w$]+,(?:\(\)=>[\w$]+\.then\(([\w$]+)=>\1\.storageService\)\)|([\w$]+)\),storageService:\2\(\)),appConfigLocale:window\.__APP_CONFIG__\?\.locale\|\|void 0\}/gu;
 
 export async function loadDomTranslations() {
   const filePath = path.join(projectRoot, "config", "dom-translations.json");
@@ -354,7 +355,10 @@ export function createLocalizedBundle(sourceBuffer, dictionary) {
   const localizedSource = [...menuSource.matchAll(localeBootstrapOptions)].length === 1
     ? menuSource.replace(
         localeBootstrapOptions,
-        '{enabled:true,appConfigLocale:"zh-CN",locationSearch:""}',
+        (_match, _storageApi, storageFactory) =>
+          storageFactory
+            ? '{enabled:true,storageService:' + storageFactory + '(),appConfigLocale:"zh-CN",locationSearch:""}'
+            : '{enabled:true,appConfigLocale:"zh-CN",locationSearch:""}',
       )
     : menuSource;
   const localized = Buffer.from(`${localizedSource}\n${overlay}`, "utf8");
