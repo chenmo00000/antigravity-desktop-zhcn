@@ -20,7 +20,7 @@ jobs:
           for platform in win-x64 mac-arm64; do
             name="antigravity-desktop-zhcn-portable-$platform.zip"
             test -f "$name"
-            sha256sum -c "$name.sha256" --ignore-missing
+            tr -d '\r' < "$name.sha256" | sha256sum -c -
           done
           python - <<'PY'
           from pathlib import Path
