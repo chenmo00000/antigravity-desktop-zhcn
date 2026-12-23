@@ -1,0 +1,54 @@
+name: Publish compiled portable release
+
+on:
+  push:
+    branches: ['publish/**']
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Validate the transferred artifacts
+        run: |
+          tag=$(cat release/tag.txt)
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          cd release
+          for platform in win-x64 mac-arm64; do
+            name="antigravity-desktop-zhcn-portable-$platform.zip"
+            test -f "$name"
+            sha256sum -c "$name.sha256" --ignore-missing
+          done
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          for archive in Path('.').glob('*.zip'):
+              with ZipFile(archive) as package:
+                  names = {item.replace('\\', '/').split('/', 1)[-1] for item in package.namelist()}
+                  assert 'runtime/core/cli.jsc' in names
+                  assert not any(name.startswith(('src/', '.github/', 'tests/', 'node_modules/esbuild/', 'node_modules/@esbuild/')) for name in names)
+                  assert all(name not in names for name in ('scripts/compile-portable.mjs', 'scripts/build-portable.ps1', 'scripts/build-portable-mac.py'))
+          PY
+      - name: Publish Windows and Mac assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(cat release/tag.txt)
+          cd release
+          if gh release view "$tag" >/dev/null 2>&1; then
+            if [[ $(gh release view "$tag" --json isDraft --jq .isDraft) == true ]]; then
+              gh release upload "$tag" ./*.zip ./*.sha256 --clobber
+              gh release edit "$tag" --draft=false --latest
+            else
+              mkdir existing
+              gh release download "$tag" --pattern '*.sha256' --dir existing
+              for file in ./*.sha256; do cmp "$file" "existing/${file##*/}"; done
+            fi
+          else
+            gh release create "$tag" ./*.zip ./*.sha256 --target main --title "$tag" --notes-file notes.md --latest
+          fi
+      - name: Remove the finished transfer branch
+        run: git push origin --delete "$GITHUB_REF_NAME"
