@@ -5,7 +5,7 @@
 ## 下载
 
 - [Windows x64](https://github.com/chenmo00000/antigravity-desktop-zhcn/releases/latest/download/antigravity-desktop-zhcn-portable-win-x64.zip)
-- [macOS Apple Silicon ARM64（试用版）](https://github.com/chenmo00000/antigravity-desktop-zhcn/releases/latest/download/antigravity-desktop-zhcn-portable-mac-arm64.zip)
+- [macOS Apple Silicon ARM64（v0.3.3 试用版）](https://github.com/chenmo00000/antigravity-desktop-zhcn/releases/download/v0.3.3/antigravity-desktop-zhcn-portable-mac-arm64.zip)
 - [版本说明和历史下载](https://github.com/chenmo00000/antigravity-desktop-zhcn/releases)
 
 请下载 Releases 中的便携 ZIP。对应 `.zip.sha256` 文件可用于校验完整性。历史 Windows ZIP 由对应的原始版本重新编译，校验值随附件更新。
